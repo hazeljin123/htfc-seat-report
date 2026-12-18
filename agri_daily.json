@@ -4847,7 +4847,7 @@
           "code": "Y",
           "date": "2026-12-18",
           "price": 8326.0,
-          "pricePrev": 8186.0,
+          "pricePrev": 8299.0,
           "vol": 400167,
           "volPrev": 430440,
           "volSrc": "东财全合约",
@@ -4861,7 +4861,7 @@
           "code": "P",
           "date": "2026-12-18",
           "price": 9208.0,
-          "pricePrev": 9058.0,
+          "pricePrev": 9193.0,
           "vol": 747630,
           "volPrev": 1032736,
           "volSrc": "东财全合约",
@@ -4875,7 +4875,7 @@
           "code": "OI",
           "date": "2026-12-18",
           "price": 9262.0,
-          "pricePrev": 9205.0,
+          "pricePrev": 9316.0,
           "vol": 338247,
           "volPrev": 438050,
           "volSrc": "东财全合约",
@@ -4889,7 +4889,7 @@
           "code": "M",
           "date": "2026-12-18",
           "price": 2897.0,
-          "pricePrev": 2852.0,
+          "pricePrev": 2858.0,
           "vol": 2054421,
           "volPrev": 1760704,
           "volSrc": "东财全合约",
@@ -4903,7 +4903,7 @@
           "code": "RM",
           "date": "2026-12-18",
           "price": 2186.0,
-          "pricePrev": 2163.0,
+          "pricePrev": 2167.0,
           "vol": 921375,
           "volPrev": 771994,
           "volSrc": "东财全合约",
@@ -4931,7 +4931,7 @@
           "code": "LH",
           "date": "2026-12-18",
           "price": 8727.0,
-          "pricePrev": 8805.0,
+          "pricePrev": 8775.0,
           "vol": 305499,
           "volPrev": 369623,
           "volSrc": "东财全合约",
@@ -4943,5 +4943,5 @@
       ]
     }
   },
-  "updated": "2026-12-18 16:09:19"
+  "updated": "2026-12-18 17:33:40"
 }
