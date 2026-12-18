@@ -18,6 +18,15 @@ SUCCESS_CODES = {"0", "1", "200"}
 
 os.environ["no_proxy"] = "*"
 
+AUTH_PERMISSION_DENIED_MESSAGE = "当前用户没有该模块的只读权限，请确认账户模块权限或联系管理员。"
+
+def _http_error_message(exc: Exception) -> str:
+    response = getattr(exc, "response", None)
+    status = getattr(response, "status_code", None)
+    if status == 401: return "接口认证失败，请确认 HTFC_API_KEY 是否有效。"
+    if status == 403: return AUTH_PERMISSION_DENIED_MESSAGE
+    detail = getattr(response, "text", "") or str(exc)
+    return f"HTTP 错误：{status} - {detail}"
 
 ENDPOINTS: Dict[str, Dict[str, Any]] = {
     "query_exchange_futures": {"method": "GET", "path": "/bus/queryExchangeFutures"},
@@ -153,7 +162,7 @@ def request_api(
     except requests.exceptions.ConnectionError as exc:
         raise RuntimeError(f"连接失败：{exc}") from exc
     except requests.exceptions.HTTPError as exc:
-        raise RuntimeError(f"HTTP 错误：{exc.response.status_code} - {exc.response.text}") from exc
+        raise RuntimeError(_http_error_message(exc)) from exc
     except requests.exceptions.RequestException as exc:
         raise RuntimeError(f"请求异常：{exc}") from exc
     except json.JSONDecodeError as exc:
@@ -235,8 +244,16 @@ def find_futures(keyword: str, module_type: Any = "1", **kwargs: Any) -> List[Di
     response = query_exchange_futures(module_type=module_type, **kwargs)
     data = data_of(response)
     keyword_text = str(keyword).strip().lower()
-    code_fields = {"code", "futureCode", "varietyCode", "futrCode", "childCode", "parentCode"}
-    name_fields = {"name", "label", "codeName", "futureName", "varietyName", "futrName", "exchangeName"}
+    # Current /bus/queryExchangeFutures品种 nodes use labelCode/labelName
+    # (for example ZN/锌). Keep legacy aliases for older response shapes.
+    code_fields = {
+        "code", "futureCode", "varietyCode", "futrCode",
+        "childCode", "parentCode", "labelCode",
+    }
+    name_fields = {
+        "name", "label", "codeName", "futureName", "varietyName",
+        "futrName", "exchangeName", "labelName",
+    }
     results: List[Dict[str, Any]] = []
     seen: set = set()
     for item in _walk_items(data):
@@ -500,3 +517,42 @@ def get_history_code_trader_net_position(
 
 def list_endpoint_names() -> List[str]:
     return sorted(ENDPOINTS.keys())
+def _run_cli() -> int:
+    """Run one public API helper without generating inline Python code."""
+    import argparse
+    import inspect
+    import sys
+
+    parser = argparse.ArgumentParser(description="Call a public helper from this skill.")
+    parser.add_argument("function", nargs="?", help="Public function name from get_data.py")
+    parser.add_argument("--kwargs-json", default="{}", help="JSON object passed as keyword arguments")
+    parser.add_argument("--list", action="store_true", help="List callable public helpers")
+    args = parser.parse_args()
+
+    public_helpers = {
+        name: value
+        for name, value in globals().items()
+        if not name.startswith("_")
+        and inspect.isfunction(value)
+        and value.__module__ == __name__
+    }
+    if args.list:
+        print(json.dumps(sorted(public_helpers), ensure_ascii=False, indent=2))
+        return 0
+    if not args.function or args.function not in public_helpers:
+        print(json.dumps({"error": "unknown_function", "available": sorted(public_helpers)}, ensure_ascii=False), file=sys.stderr)
+        return 2
+    try:
+        kwargs = json.loads(args.kwargs_json)
+        if not isinstance(kwargs, dict):
+            raise ValueError("--kwargs-json must decode to a JSON object")
+        result = public_helpers[args.function](**kwargs)
+        print(json.dumps(result, ensure_ascii=False, indent=2, default=str))
+        return 0
+    except Exception as exc:
+        print(json.dumps({"error": type(exc).__name__, "message": str(exc)}, ensure_ascii=False), file=sys.stderr)
+        return 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(_run_cli())
