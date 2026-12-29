@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-28",
+  "updated": "2026-12-29",
   "start": "2023-01-01",
   "varieties": {
     "豆油": {
@@ -1781,7 +1781,7 @@
           null,
           null,
           1071242,
-          null,
+          1027195,
           null,
           null
         ]
@@ -3566,7 +3566,7 @@
           null,
           null,
           991780,
-          null,
+          991389,
           null,
           null
         ]
@@ -5351,7 +5351,7 @@
           null,
           null,
           463632,
-          null,
+          460785,
           null,
           null
         ]
@@ -7136,7 +7136,7 @@
           null,
           null,
           4401553,
-          null,
+          4426695,
           null,
           null
         ]
@@ -8921,7 +8921,7 @@
           null,
           null,
           1226124,
-          null,
+          1282920,
           null,
           null
         ]
@@ -10706,7 +10706,7 @@
           null,
           null,
           661321,
-          null,
+          655089,
           null,
           null
         ]
@@ -12490,7 +12490,7 @@
           349220,
           null,
           null,
-          null,
+          384214,
           null,
           null,
           null
@@ -14276,7 +14276,7 @@
           null,
           null,
           628210,
-          null,
+          629410,
           null,
           null
         ]
